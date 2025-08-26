@@ -1,0 +1,380 @@
+{
+  "name": "انشاء مجموعة صور",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1TJEcErLmTScqy6_j5ioyWPmK0GPRFJZIvy_bC72munI/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "images",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TJEcErLmTScqy6_j5ioyWPmK0GPRFJZIvy_bC72munI/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "1eb365ab-260b-421a-bc76-b197d31462b0",
+      "name": "Google Sheets Trigger",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        -144
+      ],
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "tu7Cy3cUPlwUGTFq",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-2025-08-07",
+          "mode": "list",
+          "cachedResultName": "GPT-5-2025-08-07"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.prompt }}\nقم باعادة صياغة المطالبة بشكل احترافي مع وضع تحسينات للاضاءة والزاوية ونوع الصورة واكتب المطالبة باللغة الانجليزية مع كامل التفاصيل المطلوبة "
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        240,
+        -192
+      ],
+      "id": "a1643cba-53b3-41e3-93ba-2053c52ec60d",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "9u9Q0dL32KfHUEa5",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        -192
+      ],
+      "id": "85e40ec2-701c-4b8a-86c6-bd86723b470d",
+      "name": "Wait",
+      "webhookId": "afedf196-2ec5-4f65-b320-d50fa408fd0a"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        48,
+        -128
+      ],
+      "id": "008259d1-73cb-401f-ac7c-a28e20178be3",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1lebyfD4KvsOsbBnVt2kR3OPYUeBHtV9NaTubw1Oa4GY/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "images",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lebyfD4KvsOsbBnVt2kR3OPYUeBHtV9NaTubw1Oa4GY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "prompt": "={{ $('Loop Over Items').item.json.prompt }}",
+            "gpt-prompt": "={{ $('تقسيم المخرجات').item.json.prompt }}",
+            "seed": "={{ $('تقسيم المخرجات').item.json.seed }}",
+            "url": "={{ $json.images[0].url }}"
+          },
+          "matchingColumns": [
+            "prompt"
+          ],
+          "schema": [
+            {
+              "id": "prompt",
+              "displayName": "prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "gpt-prompt",
+              "displayName": "gpt-prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seed",
+              "displayName": "seed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        -144
+      ],
+      "id": "3071338f-724c-4073-9fbd-9ba63eb4150b",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8z12CbS4Y8rWnfu6",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize GPT output → flat fields with defaults\nconst mc = $json.message?.content || {};\nreturn [{\n  json: {\n    prompt: mc.prompt ?? ($json.prompt ?? \"\"),\n    negative_prompt: mc.negative_prompt ?? \"\",\n    size: $json.size ?? \"1024x1024\",\n    seed: $json.seed ?? Math.floor(Math.random() * 1e9)\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        -192
+      ],
+      "id": "13fd8d37-5570-4109-8d99-7f96afbedfb2",
+      "name": "تقسيم المخرجات"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://queue.fal.run/fal-ai/imagen4/preview/ultra",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "prompt",
+              "value": "={{$json[\"prompt\"]}}"
+            },
+            {
+              "name": "negative_prompt",
+              "value": "={{$json[\"negative_prompt\"] || \"\"}}"
+            },
+            {
+              "name": "size",
+              "value": "={{$json[\"size\"] || \"1024x1024\"}}"
+            },
+            {
+              "name": "seed",
+              "value": "={{$json[\"seed\"] || Math.floor(Math.random()*1000000000)}}"
+            },
+            {
+              "name": "logs",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        656,
+        -192
+      ],
+      "id": "6e8560fb-4289-4ad1-b7cc-61be78341817",
+      "name": "انشاء الصور",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "mvep7h9y5RXRKnvB",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://queue.fal.run/fal-ai/imagen4/requests/{{ $json.request_id }}/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        944,
+        -192
+      ],
+      "id": "4c309a46-e844-4bc9-91ac-9acb191d64ef",
+      "name": "استخراج رابط الصور",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "mvep7h9y5RXRKnvB",
+          "name": "Header Auth account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "تقسيم المخرجات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "استخراج رابط الصور",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "تقسيم المخرجات": {
+      "main": [
+        [
+          {
+            "node": "انشاء الصور",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "انشاء الصور": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "استخراج رابط الصور": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f589473a-1db3-40b7-986e-720cdf645014",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5e6be59b58f6f1ed067393bca638f842923561034eac7fa4545c77fce2f747f2"
+  },
+  "id": "Hx7DSX1uHGCwZtuA",
+  "tags": []
+}
